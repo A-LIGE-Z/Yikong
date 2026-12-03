@@ -64,6 +64,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -155,15 +156,15 @@ class MainActivity : ComponentActivity() {
           onAdd = ::addDevice,
           onPair = { startActivity(Intent(this@MainActivity, PairActivity::class.java)) },
           onSettings = { startActivity(Intent(this@MainActivity, SetActivity::class.java)) },
-          onToggleDevice = { device, key ->
+          onToggleDevice = { device, key, value ->
             when (key) {
               "audio" -> {
-                device.isAudio = !device.isAudio
+                device.isAudio = value
                 AppData.dbHelper.update(device)
                 revision++
               }
               "full" -> {
-                device.defaultFull = !device.defaultFull
+                device.defaultFull = value
                 AppData.dbHelper.update(device)
                 revision++
               }
@@ -354,7 +355,7 @@ private fun MainScreen(
   onAdd: () -> Unit,
   onPair: () -> Unit,
   onSettings: () -> Unit,
-  onToggleDevice: (Device, String) -> Unit,
+  onToggleDevice: (Device, String, Boolean) -> Unit,
   onStartDevice: (Device) -> Unit,
   onDeviceInfo: (Device) -> Unit,
 ) {
@@ -435,7 +436,7 @@ private fun MainScreen(
               else expanded.add(device.uuid)
             },
             onInfo = { onDeviceInfo(device) },
-            onToggle = { key -> onToggleDevice(device, key) },
+            onToggle = { key, value -> onToggleDevice(device, key, value) },
             onStart = { onStartDevice(device) },
           )
         }
@@ -884,7 +885,7 @@ private fun DeviceCard(
   expanded: Boolean,
   onExpand: () -> Unit,
   onInfo: () -> Unit,
-  onToggle: (String) -> Unit,
+  onToggle: (String, Boolean) -> Unit,
   onStart: () -> Unit,
 ) {
   val connectionText = when (device.connection) {
@@ -963,17 +964,28 @@ private fun DeviceCard(
         exit = fadeOut() + shrinkVertically(),
       ) {
         Column {
+          // 本地状态先行，保证开关颜色立即跟随点击；外部数据变化时再同步回来
+          var audioOn by remember(device.uuid) { mutableStateOf(device.isAudio) }
+          var fullOn by remember(device.uuid) { mutableStateOf(device.defaultFull) }
+          LaunchedEffect(device.isAudio) { audioOn = device.isAudio }
+          LaunchedEffect(device.defaultFull) { fullOn = device.defaultFull }
           SwitchPreference(
             title = stringResource(R.string.option_is_audio),
             summary = stringResource(R.string.option_is_audio_detail),
-            checked = device.isAudio,
-            onCheckedChange = { onToggle("audio") },
+            checked = audioOn,
+            onCheckedChange = {
+              audioOn = it
+              onToggle("audio", it)
+            },
           )
           SwitchPreference(
             title = stringResource(R.string.option_default_full),
             summary = stringResource(R.string.option_default_full_detail),
-            checked = device.defaultFull,
-            onCheckedChange = { onToggle("full") },
+            checked = fullOn,
+            onCheckedChange = {
+              fullOn = it
+              onToggle("full", it)
+            },
           )
           Spacer(Modifier.height(6.dp))
         }
