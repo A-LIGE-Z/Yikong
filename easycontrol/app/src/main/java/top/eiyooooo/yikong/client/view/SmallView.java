@@ -159,7 +159,7 @@ public class SmallView extends ViewOutlineProvider {
       int width = r - l;
       if (width > 0) {
         // 控制栏保持紧凑比例，最宽不超过视频区域，避免撑大悬浮窗
-        int desired = PublicTools.dp2px(232f);
+        int desired = PublicTools.dp2px(188f);
         int barWidth = Math.min(width, desired);
         ViewGroup.LayoutParams lp = smallView.barView.getLayoutParams();
         if (lp.width != barWidth) {
@@ -239,6 +239,9 @@ public class SmallView extends ViewOutlineProvider {
   }
 
   // 设置上横条监听控制
+  private long lastBarClickTime = 0L;
+  private Runnable pendingBarTap = null;
+
   @SuppressLint("ClickableViewAccessibility")
   private void setBarListener() {
     AtomicBoolean isFilp = new AtomicBoolean(false);
@@ -294,13 +297,46 @@ public class SmallView extends ViewOutlineProvider {
         }
         case MotionEvent.ACTION_UP:
           if (!isFilp.get()) {
-            changeBarView();
-            barViewTimer();
+            long now = System.currentTimeMillis();
+            if (now - lastBarClickTime < 280 && pendingBarTap != null) {
+              // 双击：调出工具栏，并取消等待中的单击穿透
+              AppData.uiHandler.removeCallbacks(pendingBarTap);
+              pendingBarTap = null;
+              lastBarClickTime = 0L;
+              changeBarView();
+              barViewTimer();
+            } else {
+              // 单击：延迟 280ms 判定是否为双击；否则作为触摸穿透到被控端屏幕
+              lastBarClickTime = now;
+              final float rawX = event.getRawX();
+              final float rawY = event.getRawY();
+              pendingBarTap = () -> {
+                pendingBarTap = null;
+                sendTapToRemote(rawX, rawY);
+              };
+              AppData.uiHandler.postDelayed(pendingBarTap, 280);
+            }
           }
           break;
       }
       return true;
     });
+  }
+
+  // 单击工具条时，把点击位置换算成视频坐标后发送到被控端，实现“穿透模拟点击”
+  private void sendTapToRemote(float rawX, float rawY) {
+    if (clientView == null || clientView.textureView == null) return;
+    int width = clientView.textureView.getWidth();
+    int height = clientView.textureView.getHeight();
+    if (width <= 0 || height <= 0) return;
+    int[] location = new int[2];
+    clientView.textureView.getLocationOnScreen(location);
+    float x = (rawX - location[0]) / (float) width;
+    float y = (rawY - location[1]) / (float) height;
+    x = Math.max(0f, Math.min(1f, x));
+    y = Math.max(0f, Math.min(1f, y));
+    clientView.controlPacket.sendTouchEvent(MotionEvent.ACTION_DOWN, 0, x, y, 0);
+    clientView.controlPacket.sendTouchEvent(MotionEvent.ACTION_UP, 0, x, y, 60);
   }
 
   // 设置Miuix控制栏动作

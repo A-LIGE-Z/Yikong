@@ -164,11 +164,11 @@ private fun SessionControls(
   // 不使用 Miuix Card：其 squircle 背景依赖 RuntimeShader，在软件渲染的悬浮窗/全屏窗口中会崩溃
   Box(
     modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier)
-      .clip(RoundedCornerShape(20.dp))
+      .clip(RoundedCornerShape(16.dp))
       .background(MiuixTheme.colorScheme.surface),
   ) {
     Column(
-      modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier).padding(4.dp),
+      modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier).padding(3.dp),
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       items.chunked(4).forEach { rowItems ->
@@ -178,12 +178,12 @@ private fun SessionControls(
         ) {
           rowItems.forEach { item ->
             Column(
-              modifier = (if (fillWidth) Modifier.weight(1f) else Modifier.width(54.dp))
-                .height(58.dp)
+              modifier = (if (fillWidth) Modifier.weight(1f) else Modifier.width(44.dp))
+                .height(46.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(MiuixTheme.colorScheme.surfaceContainer)
                 .clickable(onClick = item.onClick)
-                .padding(vertical = 6.dp),
+                .padding(vertical = 4.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -191,11 +191,11 @@ private fun SessionControls(
                 imageVector = item.icon,
                 contentDescription = item.description,
                 tint = MiuixTheme.colorScheme.onSurface,
-                modifier = Modifier.size(21.dp),
+                modifier = Modifier.size(18.dp),
               )
               Text(
                 text = item.label,
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 fontWeight = FontWeight.Medium,
                 color = MiuixTheme.colorScheme.onSurface,
               )
