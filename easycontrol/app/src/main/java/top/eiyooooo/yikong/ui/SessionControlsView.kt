@@ -25,6 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
@@ -39,10 +45,12 @@ import top.yukonga.miuix.kmp.icon.extended.Lock
 import top.yukonga.miuix.kmp.icon.extended.Reset
 import top.yukonga.miuix.kmp.icon.extended.RotateLeft
 import top.yukonga.miuix.kmp.icon.extended.Sidebar
-import top.yukonga.miuix.kmp.icon.extended.Theme
+import top.yukonga.miuix.kmp.icon.extended.Show
+import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.Unlock
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.eiyooooo.yikong.R
+import top.eiyooooo.yikong.entity.AppData
 
 class SessionControlsView @JvmOverloads constructor(
   context: Context,
@@ -70,6 +78,14 @@ class SessionControlsView @JvmOverloads constructor(
   private var orientationLocked by mutableStateOf(false)
 
   init {
+    // 作为普通 View 被 XML 注入或加入 WindowManager 时，Compose 需要 ViewTree 所有者，
+    // 否则会在首次组合时抛出 ViewTreeLifecycleOwner not found 并导致全屏崩溃。
+    val owner = context as? LifecycleOwner ?: AppData.activity as? LifecycleOwner
+    if (owner != null) setViewTreeLifecycleOwner(owner)
+    (context as? SavedStateRegistryOwner ?: AppData.activity as? SavedStateRegistryOwner)
+      ?.let(::setViewTreeSavedStateRegistryOwner)
+    (context as? ViewModelStoreOwner ?: AppData.activity as? ViewModelStoreOwner)
+      ?.let(::setViewTreeViewModelStoreOwner)
   }
 
   @Composable
@@ -127,7 +143,7 @@ private fun SessionControls(
       ControlItem(Icons.Rounded.Minimize, stringResource(R.string.control_minimize), stringResource(R.string.control_minimize_desc), current::onMinimize),
       ControlItem(Icons.Rounded.Fullscreen, stringResource(R.string.control_fullscreen), stringResource(R.string.control_fullscreen_desc), current::onFullScreen),
       ControlItem(MiuixIcons.RotateLeft, stringResource(R.string.control_rotate), stringResource(R.string.control_rotate_desc), current::onRotate),
-      ControlItem(MiuixIcons.Theme, stringResource(R.string.control_light), if (lightOn) stringResource(R.string.control_light_off) else stringResource(R.string.control_light_on), current::onToggleLight),
+      ControlItem(if (lightOn) MiuixIcons.Hide else MiuixIcons.Show, stringResource(R.string.control_light), if (lightOn) stringResource(R.string.control_light_off) else stringResource(R.string.control_light_on), current::onToggleLight),
       ControlItem(Icons.Rounded.PowerSettingsNew, stringResource(R.string.control_power), stringResource(R.string.control_power_desc), current::onPower),
       ControlItem(MiuixIcons.Close, stringResource(R.string.control_close), stringResource(R.string.control_close_desc), current::onClose),
     )
@@ -136,7 +152,7 @@ private fun SessionControls(
       ControlItem(MiuixIcons.Sidebar, stringResource(R.string.control_navbar), if (navBarVisible) stringResource(R.string.control_hide_navbar) else stringResource(R.string.control_show_navbar), current::onToggleNavBar),
       ControlItem(Icons.Rounded.Minimize, stringResource(R.string.control_minimize), stringResource(R.string.control_minimize_desc), current::onMinimize),
       ControlItem(Icons.Rounded.FullscreenExit, stringResource(R.string.control_exit_fullscreen), stringResource(R.string.control_exit_fullscreen), current::onExitFullScreen),
-      ControlItem(MiuixIcons.Theme, stringResource(R.string.control_light), if (lightOn) stringResource(R.string.control_light_off) else stringResource(R.string.control_light_on), current::onToggleLight),
+      ControlItem(if (lightOn) MiuixIcons.Hide else MiuixIcons.Show, stringResource(R.string.control_light), if (lightOn) stringResource(R.string.control_light_off) else stringResource(R.string.control_light_on), current::onToggleLight),
       ControlItem(Icons.Rounded.PowerSettingsNew, stringResource(R.string.control_power), stringResource(R.string.control_power_desc), current::onPower),
       ControlItem(if (orientationLocked) MiuixIcons.Unlock else MiuixIcons.Lock, stringResource(R.string.control_direction), if (orientationLocked) stringResource(R.string.control_unlock_orientation) else stringResource(R.string.control_lock_orientation), current::onToggleOrientationLock),
       ControlItem(MiuixIcons.Close, stringResource(R.string.control_close), stringResource(R.string.control_close_desc), current::onClose),

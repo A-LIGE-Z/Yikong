@@ -52,6 +52,7 @@
       android:exported="false" />
     <activity
       android:name=".client.view.FullActivity"
+      android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
       android:exported="false"
       android:hardwareAccelerated="true" />
     <activity

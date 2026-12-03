@@ -1,6 +1,7 @@
 package top.eiyooooo.yikong.client.view;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.SurfaceTexture;
 import android.util.Pair;
@@ -74,14 +75,17 @@ public class ClientView implements TextureView.SurfaceTextureListener {
 
   public synchronized void changeToFull() {
     hide(false);
-    Intent intent = new Intent(AppData.activity, FullActivity.class);
     int i = 0;
     for (Client client : Client.allClient) {
       if (client.clientView == this) break;
       i++;
     }
+    Context context = AppData.main != null ? AppData.main : AppData.activity;
+    Intent intent = new Intent(context, FullActivity.class);
     intent.putExtra("index", i);
-    AppData.activity.startActivity(intent);
+    // 使用应用上下文时必须以新任务启动；避免宿主 Activity 已销毁导致的崩溃
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    if (context != null) context.startActivity(intent);
     viewMode = 3;
   }
 

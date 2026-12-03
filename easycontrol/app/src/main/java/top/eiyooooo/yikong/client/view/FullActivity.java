@@ -6,12 +6,14 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Bundle;
+import android.os.Build;
 import android.text.InputType;
 import android.util.DisplayMetrics;
 import android.util.Pair;
 import android.view.Display;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
@@ -31,6 +33,8 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
+    AppData.init(this);
+    PublicTools.setLocale(this);
     getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
       @Override
       public void handleOnBackPressed() {
@@ -57,25 +61,38 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
       if (left == oldLeft && top == oldTop && right == oldRight && bottom == oldBottom) return;
       updateMaxSize();
     });
-    // 更新textureView
+    // 更新textureView（若仍挂在其它父容器上，先安全解绑，避免 child already has a parent 崩溃）
+    if (clientView.textureView.getParent() instanceof ViewGroup) {
+      ((ViewGroup) clientView.textureView.getParent()).removeView(clientView.textureView);
+    }
     fullActivity.textureViewLayout.addView(clientView.textureView, 0);
     setNavBarHide(AppData.setting.getDefaultShowNavBar());
     // 页面自动旋转
-    AppData.sensorManager.registerListener(this, AppData.sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_NORMAL);
+    if (AppData.sensorManager != null) {
+      AppData.sensorManager.registerListener(this, AppData.sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_NORMAL);
+    }
   }
 
   public Pair<Integer, Integer> fullMaxSize;
 
   private void updateMaxSize() {
+    if (clientView == null) return;
     fullMaxSize = new Pair<>(fullActivity.textureViewLayout.getMeasuredWidth(), fullActivity.textureViewLayout.getMeasuredHeight());
     clientView.updateMaxSize(fullMaxSize);
   }
 
   @Override
   protected void onPause() {
-    AppData.sensorManager.unregisterListener(this);
-    if (isChangingConfigurations()) fullActivity.textureViewLayout.removeView(clientView.textureView);
-    else if (clientView != null) {
+    if (AppData.sensorManager != null) AppData.sensorManager.unregisterListener(this);
+    if (clientView == null) {
+      super.onPause();
+      return;
+    }
+    if (isChangingConfigurations()) {
+      if (clientView.textureView.getParent() == fullActivity.textureViewLayout) {
+        fullActivity.textureViewLayout.removeView(clientView.textureView);
+      }
+    } else if (AppData.setting != null) {
       if (AppData.setting.getFullToMiniOnExit()) clientView.changeToMini(2);
       else clientView.changeToSmall();
     }
@@ -84,14 +101,27 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
 
   @Override
   protected void onResume() {
-    if (AppData.setting.getSetFullScreen()) PublicTools.setFullScreen(this);
     super.onResume();
+    if (AppData.setting != null && AppData.setting.getSetFullScreen()) PublicTools.setFullScreen(this);
+  }
+
+  @Override
+  public void onWindowFocusChanged(boolean hasFocus) {
+    super.onWindowFocusChanged(hasFocus);
+    // 从弹窗/通知返回后系统栏会重新出现，重新隐藏保证全屏状态
+    if (hasFocus && AppData.setting != null && AppData.setting.getSetFullScreen()) {
+      PublicTools.setFullScreen(this);
+    }
   }
 
   public void hide() {
     try {
-      fullActivity.textureViewLayout.removeView(clientView.textureView);
-      clientView.setFullView(null);
+      if (clientView != null) {
+        if (clientView.textureView.getParent() == fullActivity.textureViewLayout) {
+          fullActivity.textureViewLayout.removeView(clientView.textureView);
+        }
+        clientView.setFullView(null);
+      }
       clientView = null;
       finish();
     } catch (Exception ignored) {
@@ -218,6 +248,7 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
   @Override
   public void onSensorChanged(SensorEvent sensorEvent) {
     if (lockOrientation || Sensor.TYPE_ACCELEROMETER != sensorEvent.sensor.getType()) return;
+    if (isFinishing() || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed())) return;
     float[] values = sensorEvent.values;
     float x = values[0];
     float y = values[1];
@@ -230,7 +261,10 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
 
     if (lastOrientation != newOrientation) {
       lastOrientation = newOrientation;
-      setRequestedOrientation(newOrientation);
+      try {
+        setRequestedOrientation(newOrientation);
+      } catch (Exception ignored) {
+      }
     }
   }
 

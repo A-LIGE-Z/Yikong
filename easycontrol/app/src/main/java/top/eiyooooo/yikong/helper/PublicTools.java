@@ -26,6 +26,10 @@ import android.util.Pair;
 import android.view.*;
 import android.widget.*;
 
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import java.io.*;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -51,20 +55,29 @@ public class PublicTools {
 
   // 设置全面屏
   public static void setFullScreen(Activity context) {
-    // 全屏显示
-    context.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-    context.getWindow().getDecorView().setSystemUiVisibility(
-      View.SYSTEM_UI_FLAG_FULLSCREEN |
-      View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
-      View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
-      View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-      View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-      View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-    // 设置异形屏
+    Window window = context.getWindow();
+    // 内容延伸到系统栏区域，交给 InsetsController 统一控制显隐
+    WindowCompat.setDecorFitsSystemWindows(window, false);
+    // 设置异形屏（刘海/挖孔）
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-      WindowManager.LayoutParams lp = context.getWindow().getAttributes();
+      WindowManager.LayoutParams lp = window.getAttributes();
       lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-      context.getWindow().setAttributes(lp);
+      window.setAttributes(lp);
+    }
+    // Android 11+ 使用 WindowInsetsController 真正隐藏状态栏和导航栏
+    WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+    controller.hide(WindowInsetsCompat.Type.systemBars());
+    controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    // 旧系统兼容
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+      window.getDecorView().setSystemUiVisibility(
+        View.SYSTEM_UI_FLAG_FULLSCREEN |
+        View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
+        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
   }
 

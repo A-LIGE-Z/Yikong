@@ -58,10 +58,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DevicesOther
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -110,7 +111,6 @@ import top.yukonga.miuix.kmp.icon.extended.Copy
 import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.icon.extended.Scan
-import top.yukonga.miuix.kmp.icon.extended.Theme
 import top.yukonga.miuix.kmp.window.WindowDialog
 import java.util.UUID
 
@@ -256,6 +256,7 @@ class MainActivity : ComponentActivity() {
 
   override fun onResume() {
     super.onResume()
+    AppData.init(this)
     ConnectHelper.status = true
     overlayAllowed = hasOverlayPermission()
     if (overlayAllowed) {
@@ -475,7 +476,7 @@ private fun DeviceActionsDialog(
           modifier = Modifier.weight(1f),
         )
         DeviceActionTile(
-          icon = MiuixIcons.Theme,
+          icon = Icons.Rounded.DarkMode,
           label = stringResource(R.string.set_device_button_night_mode),
           onClick = onNightMode,
           modifier = Modifier.weight(1f),
@@ -896,7 +897,7 @@ private fun DeviceCard(
     1 -> Color(0xFF2E9D63)
     else -> MiuixTheme.colorScheme.onSurfaceVariantSummary
   }
-  val icon = Icons.Rounded.Wifi
+  val icon = Icons.Rounded.Smartphone
 
   Card(modifier = Modifier.animateContentSize()) {
     Column {
