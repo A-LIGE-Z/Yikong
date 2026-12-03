@@ -1,0 +1,75 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK 37
+        run: |
+          set -eux
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SM" ] || SM="$SDK/cmdline-tools/16.0/bin/sdkmanager"
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
+          "$SM" "platform-tools" >/dev/null 2>&1 || true
+          "$SM" "platforms;android-37" "build-tools;37.0.0" \
+            || "$SM" "platforms;android-37.0" "build-tools;37.0.0" \
+            || "$SM" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+          ls "$SDK/platforms"
+          if [ ! -d "$SDK/platforms/android-37" ]; then
+            CAND=$(ls -d "$SDK"/platforms/android-37.* 2>/dev/null | head -1 || true)
+            if [ -n "$CAND" ]; then ln -s "$CAND" "$SDK/platforms/android-37"; fi
+          fi
+          ls "$SDK/platforms"
+
+      - name: Build debug APK
+        working-directory: ./easycontrol
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :server:copyDebug :app:assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yikong-debug-apk
+          path: easycontrol/app/build/outputs/apk/debug/*.apk
+
+      - name: Build release (unsigned)
+        working-directory: ./easycontrol
+        continue-on-error: true
+        run: ./gradlew --no-daemon :server:copyRelease :app:assembleRelease --stacktrace
+
+      - name: Upload release APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yikong-release-unsigned
+          path: easycontrol/app/build/outputs/apk/release/*.apk
+          if-no-files-found: ignore

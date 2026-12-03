@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; padding: 18px; background: #f5f6f8; color: #151922; font: 16px/1.7 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; background: #fff; border-radius: 12px; padding: 20px 20px 26px; }
+    h1 { font-size: 25px; margin: 0 0 6px; }
+    h2 { font-size: 18px; margin: 24px 0 8px; }
+    p, li { color: #454c59; }
+    code { background: #edf0f4; border-radius: 5px; padding: 2px 5px; }
+    .tip { border-left: 3px solid #1769e0; background: #eef4ff; padding: 10px 12px; border-radius: 0 8px 8px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>易控使用说明</h1>
+  <p>易控用于安卓手机之间进行无线投屏与反向控制。</p>
+
+  <h2>1. 准备两台手机</h2>
+  <ul>
+    <li>主控手机安装易控。</li>
+    <li>被控手机开启开发者选项与“无线调试”。</li>
+    <li>两台手机连接同一个 Wi-Fi。</li>
+  </ul>
+
+  <h2>2. 无线配对</h2>
+  <ol>
+    <li>在易控首页点击“无线配对”。</li>
+    <li>填写被控手机的 IP 地址、无线调试端口和六位配对码。</li>
+    <li>配对成功后返回首页，添加被控手机的 IP 与调试端口。</li>
+  </ol>
+
+  <h2>3. 开始投屏</h2>
+  <p>直接点击设备卡片即可开始投屏。首次连接时允许悬浮窗权限；点击箭头可展开快捷设置。</p>
+
+  <h2>4. 后台保持连接</h2>
+  <p>开始投屏后，易控会显示常驻通知并保持网络与解码会话。离开应用或锁屏不会主动断开投屏。</p>
+
+  <div class="tip">
+    <strong>提示：</strong>被控手机重启、切换网络或关闭无线调试后，需要重新建立连接。
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 18px; background: #101319; color: #eef2f8; font: 16px/1.7 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; background: #1b2029; border-radius: 12px; padding: 20px 20px 26px; }
+    h1 { font-size: 25px; margin: 0 0 6px; }
+    h2 { font-size: 18px; margin: 24px 0 8px; }
+    p, li { color: #b8c0cc; }
+    code { background: #2a313d; border-radius: 5px; padding: 2px 5px; }
+    .tip { border-left: 3px solid #68a8ff; background: #1d2b41; padding: 10px 12px; border-radius: 0 8px 8px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Yikong User Guide</h1>
+  <p>Yikong provides wireless screen mirroring and reverse control between Android phones.</p>
+
+  <h2>1. Prepare two phones</h2>
+  <ul>
+    <li>Install Yikong on the controlling phone.</li>
+    <li>Enable Developer options and Wireless debugging on the controlled phone.</li>
+    <li>Connect both phones to the same Wi-Fi network.</li>
+  </ul>
+
+  <h2>2. Wireless pairing</h2>
+  <ol>
+    <li>Tap Wireless pairing on the Yikong home screen.</li>
+    <li>Enter the controlled phone IP address, wireless debugging port and six-digit pairing code.</li>
+    <li>After pairing succeeds, go back and add the controlled phone IP and debug port.</li>
+  </ol>
+
+  <h2>3. Start casting</h2>
+  <p>Tap a device card to start casting. Allow overlay permission on first connection; tap the arrow to expand quick settings.</p>
+
+  <h2>4. Keep the session in background</h2>
+  <p>While casting, Yikong shows an ongoing notification and keeps the network and decoding session alive. Leaving the app or locking the screen does not disconnect it.</p>
+
+  <div class="tip">
+    <strong>Tip:</strong> If the controlled phone reboots, switches network, or turns off wireless debugging, you need to reconnect.
+  </div>
+</main>
+</body>
+</html>
