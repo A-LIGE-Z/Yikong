@@ -158,9 +158,12 @@ public class SmallView extends ViewOutlineProvider {
     smallView.textureViewLayout.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
       int width = r - l;
       if (width > 0) {
+        // 控制栏保持紧凑比例，最宽不超过视频区域，避免撑大悬浮窗
+        int desired = PublicTools.dp2px(232f);
+        int barWidth = Math.min(width, desired);
         ViewGroup.LayoutParams lp = smallView.barView.getLayoutParams();
-        if (lp.width != width) {
-          lp.width = width;
+        if (lp.width != barWidth) {
+          lp.width = barWidth;
           smallView.barView.setLayoutParams(lp);
         }
       }
