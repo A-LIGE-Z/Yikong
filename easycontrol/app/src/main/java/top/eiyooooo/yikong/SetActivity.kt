@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.SettingsBrightness
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -303,6 +304,13 @@ private fun SettingsScreen(
       item { SectionTitle(stringResource(R.string.set_display)) }
       item {
         Card(Modifier.fillMaxWidth()) {
+          DefaultSwitch(
+            titleRes = R.string.set_hide_top_bar,
+            summaryRes = R.string.set_hide_top_bar_detail,
+            icon = Icons.Rounded.VisibilityOff,
+            checked = setting.hideTopBar,
+            onChange = { setting.hideTopBar = it; revision++ },
+          )
           DefaultSwitch(
             titleRes = R.string.set_wake_up_screen_on_connect,
             summaryRes = R.string.set_wake_up_screen_on_connect_detail,

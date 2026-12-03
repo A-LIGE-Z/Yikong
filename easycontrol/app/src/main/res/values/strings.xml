@@ -233,4 +233,8 @@
   <string name="control_unlock_orientation">解除方向锁定</string>
   <string name="control_lock_orientation">锁定方向</string>
 
+
+  <string name="set_hide_top_bar">顶部工具条隐身</string>
+  <string name="set_hide_top_bar_detail">开启后顶部工具条不可见，但仍可双击呼出工具栏、拖动移动小窗</string>
+
 </resources>

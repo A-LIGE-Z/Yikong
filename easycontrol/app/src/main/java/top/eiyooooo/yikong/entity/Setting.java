@@ -223,6 +223,24 @@ public final class Setting {
     editor.apply();
   }
 
+  // 顶部工具条不可见但仍可点击/拖动
+  public boolean getHideTopBar() {
+    return sharedPreferences.getBoolean("hideTopBar", false);
+  }
+
+  public void setHideTopBar(boolean value) {
+    editor.putBoolean("hideTopBar", value);
+    editor.apply();
+  }
+
+  public void registerOnSharedPreferenceChangeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+    sharedPreferences.registerOnSharedPreferenceChangeListener(listener);
+  }
+
+  public void unregisterOnSharedPreferenceChangeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+    sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener);
+  }
+
   public boolean getSetFullScreen() {
     return sharedPreferences.getBoolean("setFullScreen", true);
   }

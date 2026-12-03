@@ -233,4 +233,8 @@
   <string name="control_unlock_orientation">Unlock orientation</string>
   <string name="control_lock_orientation">Lock orientation</string>
 
+
+  <string name="set_hide_top_bar">Hide top bar</string>
+  <string name="set_hide_top_bar_detail">The top bar becomes invisible, but you can still double-tap to open controls and drag to move the window</string>
+
 </resources>

@@ -1,6 +1,7 @@
 package top.eiyooooo.yikong.client.view;
 
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Outline;
 import android.graphics.PixelFormat;
@@ -23,6 +24,10 @@ import top.eiyooooo.yikong.ui.SessionControlsView;
 
 public class SmallView extends ViewOutlineProvider {
   private final ClientView clientView;
+  private final SharedPreferences.OnSharedPreferenceChangeListener topBarPrefListener = (prefs, key) -> {
+    if ("hideTopBar".equals(key)) AppData.uiHandler.post(this::applyTopBarVisibility);
+  };
+  private boolean topBarPrefRegistered = false;
   private static int statusBarHeight = 0;
   private boolean LocalIsPortrait() {
     return AppData.main.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
@@ -175,6 +180,8 @@ public class SmallView extends ViewOutlineProvider {
     InitPos = false;
     smallView.barView.setVisibility(View.GONE);
     smallView.bar.setVisibility(View.VISIBLE);
+    registerTopBarPreference();
+    applyTopBarVisibility();
     barTimer();
     // 设置监听
     bindControls();
@@ -187,6 +194,7 @@ public class SmallView extends ViewOutlineProvider {
 
   public void hide() {
     try {
+      unregisterTopBarPreference();
       if (barTimerThread != null) barTimerThread.interrupt();
       if (barViewTimerThread != null) barViewTimerThread.interrupt();
       smallView.textureViewLayout.removeView(clientView.textureView);
@@ -321,6 +329,26 @@ public class SmallView extends ViewOutlineProvider {
       }
       return true;
     });
+  }
+
+  // 顶部工具条可设置“不可见但仍可点击/拖动”
+  private void registerTopBarPreference() {
+    if (!topBarPrefRegistered && AppData.setting != null) {
+      AppData.setting.registerOnSharedPreferenceChangeListener(topBarPrefListener);
+      topBarPrefRegistered = true;
+    }
+  }
+
+  private void unregisterTopBarPreference() {
+    if (topBarPrefRegistered && AppData.setting != null) {
+      AppData.setting.unregisterOnSharedPreferenceChangeListener(topBarPrefListener);
+      topBarPrefRegistered = false;
+    }
+  }
+
+  private void applyTopBarVisibility() {
+    boolean hide = AppData.setting != null && AppData.setting.getHideTopBar();
+    smallView.bar.setAlpha(hide ? 0f : 1f);
   }
 
   // 单击工具条时，把点击位置换算成视频坐标后发送到被控端，实现“穿透模拟点击”
