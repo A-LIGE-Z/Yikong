@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -136,6 +137,7 @@ private fun SessionControls(
   orientationLocked: Boolean,
 ) {
   val current = actions ?: return
+  val fillWidth = variant == SessionControlsView.Variant.SMALL
   val items = when (variant) {
     SessionControlsView.Variant.SMALL -> listOf(
       ControlItem(MiuixIcons.Reset, stringResource(R.string.control_reset), stringResource(R.string.control_reset_desc), current::onResetLocation),
@@ -161,20 +163,22 @@ private fun SessionControls(
 
   // 不使用 Miuix Card：其 squircle 背景依赖 RuntimeShader，在软件渲染的悬浮窗/全屏窗口中会崩溃
   Box(
-    modifier = Modifier
+    modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier)
       .clip(RoundedCornerShape(20.dp))
       .background(MiuixTheme.colorScheme.surface),
   ) {
     Column(
-      modifier = Modifier.padding(4.dp),
+      modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier).padding(4.dp),
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       items.chunked(4).forEach { rowItems ->
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+          modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier,
+          horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
           rowItems.forEach { item ->
             Column(
-              modifier = Modifier
-                .width(54.dp)
+              modifier = (if (fillWidth) Modifier.weight(1f) else Modifier.width(54.dp))
                 .height(58.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(MiuixTheme.colorScheme.surfaceContainer)

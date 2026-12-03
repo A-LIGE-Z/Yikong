@@ -154,6 +154,17 @@ public class SmallView extends ViewOutlineProvider {
     // 设置圆角
     smallView.getRoot().setOutlineProvider(this);
     smallView.getRoot().setClipToOutline(true);
+    // 控制栏宽度与视频区域一致，避免展开控制栏时把悬浮窗撑大、右侧露出白边
+    smallView.textureViewLayout.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+      int width = r - l;
+      if (width > 0) {
+        ViewGroup.LayoutParams lp = smallView.barView.getLayoutParams();
+        if (lp.width != width) {
+          lp.width = width;
+          smallView.barView.setLayoutParams(lp);
+        }
+      }
+    });
   }
 
   public void show() {
