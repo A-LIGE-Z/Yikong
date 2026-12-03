@@ -79,3 +79,11 @@ kotlin {
 tasks.named('preBuild').configure {
   dependsOn(':server:copyDebug')
 }
+
+// Ensure the generated server jar is available before resource tasks that read res/raw.
+tasks.matching { it.name == 'mapDebugSourceSetPaths' }.configureEach {
+  dependsOn(':server:copyDebug')
+}
+tasks.matching { it.name == 'mapReleaseSourceSetPaths' }.configureEach {
+  dependsOn(':server:copyRelease')
+}
