@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -36,7 +37,6 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Minimize
 import androidx.compose.material.icons.rounded.PowerSettingsNew
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -159,10 +159,11 @@ private fun SessionControls(
     )
   }
 
-  Card(
-    colors = top.yukonga.miuix.kmp.basic.CardDefaults.defaultColors(
-      color = MiuixTheme.colorScheme.surface,
-    ),
+  // 不使用 Miuix Card：其 squircle 背景依赖 RuntimeShader，在软件渲染的悬浮窗/全屏窗口中会崩溃
+  Box(
+    modifier = Modifier
+      .clip(RoundedCornerShape(20.dp))
+      .background(MiuixTheme.colorScheme.surface),
   ) {
     Column(
       modifier = Modifier.padding(4.dp),

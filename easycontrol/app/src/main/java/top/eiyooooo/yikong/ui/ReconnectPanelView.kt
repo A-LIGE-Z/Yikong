@@ -2,6 +2,7 @@ package top.eiyooooo.yikong.ui
 
 import android.content.Context
 import android.util.AttributeSet
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,7 +36,6 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.delay
 import top.eiyooooo.yikong.R
 import top.eiyooooo.yikong.entity.AppData
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -115,7 +116,13 @@ private fun ReconnectPanel(
       .fillMaxWidth()
       .padding(16.dp),
   ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    // 不使用 Miuix Card：其 squircle 背景依赖 RuntimeShader，在软件渲染的悬浮窗/Dialog 中会崩溃
+    Box(
+      modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(20.dp))
+        .background(MiuixTheme.colorScheme.surface),
+    ) {
       Column(
         modifier = Modifier.padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),

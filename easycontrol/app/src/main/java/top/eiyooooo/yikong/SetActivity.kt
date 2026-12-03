@@ -380,13 +380,6 @@ private fun SettingsScreen(
       item {
         Card(Modifier.fillMaxWidth()) {
           DefaultSwitch(
-            titleRes = R.string.set_set_full_screen,
-            summaryRes = R.string.set_set_full_screen_detail,
-            icon = Icons.Rounded.DisplaySettings,
-            checked = setting.setFullScreen,
-            onChange = { setting.setFullScreen = it; revision++ },
-          )
-          DefaultSwitch(
             titleRes = R.string.set_mirror_mode,
             summaryRes = R.string.set_mirror_mode_detail,
             icon = Icons.Rounded.Android,

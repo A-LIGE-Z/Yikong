@@ -1,6 +1,7 @@
 package top.eiyooooo.yikong.client.view;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.SurfaceTexture;
@@ -80,12 +81,22 @@ public class ClientView implements TextureView.SurfaceTextureListener {
       if (client.clientView == this) break;
       i++;
     }
-    Context context = AppData.main != null ? AppData.main : AppData.activity;
+    Activity host = AppData.activity instanceof Activity ? (Activity) AppData.activity : null;
+    Context context = host != null ? host : AppData.main;
+    if (context == null) {
+      viewMode = 3;
+      return;
+    }
     Intent intent = new Intent(context, FullActivity.class);
     intent.putExtra("index", i);
-    // 使用应用上下文时必须以新任务启动；避免宿主 Activity 已销毁导致的崩溃
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    if (context != null) context.startActivity(intent);
+    if (host != null && !host.isFinishing() && !host.isDestroyed()) {
+      // 正常从存活的 Activity 进入全屏，保持原任务栈，避免悬浮窗切换导致断流
+      host.startActivity(intent);
+    } else {
+      // 应用在后台/宿主已销毁时使用应用上下文兜底启动
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      if (AppData.main != null) AppData.main.startActivity(intent);
+    }
     viewMode = 3;
   }
 

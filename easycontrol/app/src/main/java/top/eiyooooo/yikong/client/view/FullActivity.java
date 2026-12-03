@@ -43,6 +43,8 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
     });
     fullActivity = ActivityFullBinding.inflate(this.getLayoutInflater());
     setContentView(fullActivity.getRoot());
+    // 全屏模式始终隐藏系统状态栏与导航栏（不提供开关）
+    PublicTools.setFullScreen(this);
     Client client;
     try {
       client = Client.allClient.get(getIntent().getIntExtra("index", 0));
@@ -102,14 +104,15 @@ public class FullActivity extends ComponentActivity implements SensorEventListen
   @Override
   protected void onResume() {
     super.onResume();
-    if (AppData.setting != null && AppData.setting.getSetFullScreen()) PublicTools.setFullScreen(this);
+    // 全屏状态栏始终隐藏
+    PublicTools.setFullScreen(this);
   }
 
   @Override
   public void onWindowFocusChanged(boolean hasFocus) {
     super.onWindowFocusChanged(hasFocus);
     // 从弹窗/通知返回后系统栏会重新出现，重新隐藏保证全屏状态
-    if (hasFocus && AppData.setting != null && AppData.setting.getSetFullScreen()) {
+    if (hasFocus) {
       PublicTools.setFullScreen(this);
     }
   }

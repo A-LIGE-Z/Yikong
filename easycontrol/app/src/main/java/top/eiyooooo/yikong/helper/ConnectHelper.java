@@ -52,6 +52,7 @@ public class ConnectHelper {
     dialog.setCancelable(true);
     dialog.show();
     Window window = Objects.requireNonNull(dialog.getWindow());
+    window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
     window.setBackgroundDrawableResource(android.R.color.transparent);
     window.setLayout(
       ViewGroup.LayoutParams.MATCH_PARENT,
@@ -73,7 +74,8 @@ public class ConnectHelper {
         : WindowManager.LayoutParams.TYPE_PHONE,
       WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-        | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+        | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
       PixelFormat.TRANSLUCENT
     );
     params.gravity = Gravity.CENTER;
