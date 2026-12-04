@@ -25,7 +25,7 @@ import top.eiyooooo.yikong.ui.SessionControlsView;
 public class SmallView extends ViewOutlineProvider {
   private final ClientView clientView;
   private final SharedPreferences.OnSharedPreferenceChangeListener topBarPrefListener = (prefs, key) -> {
-    if ("hideTopBar".equals(key)) AppData.uiHandler.post(this::applyTopBarVisibility);
+    if ("hideTopBar".equals(key) || "smallWindowShadow".equals(key)) AppData.uiHandler.post(this::applyWindowAppearance);
   };
   private boolean topBarPrefRegistered = false;
   private static int statusBarHeight = 0;
@@ -181,7 +181,7 @@ public class SmallView extends ViewOutlineProvider {
     smallView.barView.setVisibility(View.GONE);
     smallView.bar.setVisibility(View.VISIBLE);
     registerTopBarPreference();
-    applyTopBarVisibility();
+    applyWindowAppearance();
     barTimer();
     // 设置监听
     bindControls();
@@ -346,9 +346,11 @@ public class SmallView extends ViewOutlineProvider {
     }
   }
 
-  private void applyTopBarVisibility() {
-    boolean hide = AppData.setting != null && AppData.setting.getHideTopBar();
-    smallView.bar.setAlpha(hide ? 0f : 1f);
+  private void applyWindowAppearance() {
+    boolean hideBar = AppData.setting != null && AppData.setting.getHideTopBar();
+    smallView.bar.setAlpha(hideBar ? 0f : 1f);
+    boolean shadow = AppData.setting == null || AppData.setting.getSmallWindowShadow();
+    smallView.getRoot().setElevation(shadow ? PublicTools.dp2px(8f) : 0f);
   }
 
   // 单击工具条时，把点击位置换算成视频坐标后发送到被控端，实现“穿透模拟点击”

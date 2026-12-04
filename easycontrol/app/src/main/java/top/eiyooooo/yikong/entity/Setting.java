@@ -233,6 +233,16 @@ public final class Setting {
     editor.apply();
   }
 
+  // 小窗是否显示投影阴影
+  public boolean getSmallWindowShadow() {
+    return sharedPreferences.getBoolean("smallWindowShadow", true);
+  }
+
+  public void setSmallWindowShadow(boolean value) {
+    editor.putBoolean("smallWindowShadow", value);
+    editor.apply();
+  }
+
   public void registerOnSharedPreferenceChangeListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
     sharedPreferences.registerOnSharedPreferenceChangeListener(listener);
   }

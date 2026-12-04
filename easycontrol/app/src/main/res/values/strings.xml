@@ -237,4 +237,8 @@
   <string name="set_hide_top_bar">顶部工具条隐身</string>
   <string name="set_hide_top_bar_detail">开启后顶部工具条不可见，但仍可双击呼出工具栏、拖动移动小窗</string>
 
+
+  <string name="set_small_window_shadow">小窗投影阴影</string>
+  <string name="set_small_window_shadow_detail">关闭后悬浮小窗不再显示周围投影阴影</string>
+
 </resources>

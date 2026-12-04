@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Hd
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
@@ -310,6 +311,13 @@ private fun SettingsScreen(
             icon = Icons.Rounded.VisibilityOff,
             checked = setting.hideTopBar,
             onChange = { setting.hideTopBar = it; revision++ },
+          )
+          DefaultSwitch(
+            titleRes = R.string.set_small_window_shadow,
+            summaryRes = R.string.set_small_window_shadow_detail,
+            icon = Icons.Rounded.Layers,
+            checked = setting.smallWindowShadow,
+            onChange = { setting.smallWindowShadow = it; revision++ },
           )
           DefaultSwitch(
             titleRes = R.string.set_wake_up_screen_on_connect,

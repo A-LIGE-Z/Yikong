@@ -237,4 +237,8 @@
   <string name="set_hide_top_bar">Hide top bar</string>
   <string name="set_hide_top_bar_detail">The top bar becomes invisible, but you can still double-tap to open controls and drag to move the window</string>
 
+
+  <string name="set_small_window_shadow">Small window shadow</string>
+  <string name="set_small_window_shadow_detail">Turn off to hide the drop shadow around the floating small window</string>
+
 </resources>
