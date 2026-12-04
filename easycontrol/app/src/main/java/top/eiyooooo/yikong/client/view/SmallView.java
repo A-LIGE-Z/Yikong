@@ -350,7 +350,22 @@ public class SmallView extends ViewOutlineProvider {
     boolean hideBar = AppData.setting != null && AppData.setting.getHideTopBar();
     smallView.bar.setAlpha(hideBar ? 0f : 1f);
     boolean shadow = AppData.setting == null || AppData.setting.getSmallWindowShadow();
-    smallView.getRoot().setElevation(shadow ? PublicTools.dp2px(8f) : 0f);
+    float elevation = shadow ? PublicTools.dp2px(8f) : 0f;
+    smallView.getRoot().setElevation(elevation);
+    smallView.getRoot().setTranslationZ(0f);
+    // 同步窗口 surfaceInsets，确保关闭阴影后窗口不再预留投影边距
+    try {
+      java.lang.reflect.Method m = WindowManager.LayoutParams.class.getMethod(
+        "setSurfaceInsets", View.class, boolean.class, boolean.class);
+      m.invoke(smallViewParams, smallView.getRoot(), true, false);
+    } catch (Exception ignored) {
+    }
+    if (smallView.getRoot().getParent() != null) {
+      try {
+        AppData.windowManager.updateViewLayout(smallView.getRoot(), smallViewParams);
+      } catch (Exception ignored) {
+      }
+    }
   }
 
   // 单击工具条时，把点击位置换算成视频坐标后发送到被控端，实现“穿透模拟点击”

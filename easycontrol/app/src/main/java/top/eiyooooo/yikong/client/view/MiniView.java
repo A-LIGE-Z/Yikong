@@ -1,6 +1,7 @@
 package top.eiyooooo.yikong.client.view;
 
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -20,6 +21,10 @@ import top.eiyooooo.yikong.databinding.ModuleMiniViewBinding;
 public class MiniView {
 
   private final ClientView clientView;
+  private final SharedPreferences.OnSharedPreferenceChangeListener shadowPrefListener = (prefs, key) -> {
+    if ("smallWindowShadow".equals(key)) AppData.uiHandler.post(this::applyShadow);
+  };
+  private boolean shadowPrefRegistered = false;
   private Thread timeoutListenerThread;
   private long lastTouchOutsideTime = 0;
 
@@ -50,6 +55,11 @@ public class MiniView {
 
   public void show(int mode) {
     miniViewParams.y = clientView.device.mini_y;
+    if (!shadowPrefRegistered && AppData.setting != null) {
+      AppData.setting.registerOnSharedPreferenceChangeListener(shadowPrefListener);
+      shadowPrefRegistered = true;
+    }
+    applyShadow();
     // 设置监听控制
     setBarListener();
     // 显示
@@ -68,8 +78,20 @@ public class MiniView {
     }
   }
 
+
+  private void applyShadow() {
+    boolean shadow = AppData.setting == null || AppData.setting.getSmallWindowShadow();
+    miniView.miniCard.setElevation(shadow ? PublicTools.dp2px(8f) : 0f);
+    int pad = shadow ? PublicTools.dp2px(10f) : 0;
+    miniView.getRoot().setPadding(0, pad, pad, pad);
+  }
+
   public void hide() {
     try {
+      if (shadowPrefRegistered && AppData.setting != null) {
+        AppData.setting.unregisterOnSharedPreferenceChangeListener(shadowPrefListener);
+        shadowPrefRegistered = false;
+      }
       miniView.getRoot().setVisibility(View.GONE);
       AppData.windowManager.removeView(miniView.getRoot());
       clientView.updateDevice();
